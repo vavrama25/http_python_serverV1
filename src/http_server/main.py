@@ -13,10 +13,14 @@ def test(req, res: Response):
     res.status(200)
     res.send("<h1>Test</h1>")
 
+def page_404(req, res: Response):
+    res.status(404)
+    res.send("<h1>404 Not Found</h1>")
+
 
 server.router.add("GET", "/", home)
 server.router.add("GET", "/test", test)
-
+server.set_404_handler(page_404)
 
 
 

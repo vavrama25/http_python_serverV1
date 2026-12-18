@@ -11,6 +11,9 @@ class Server:
         self.soc: socket.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)       
         self.router: Router = Router()
 
+    def set_404_handler(self, func: Callable):
+        self.not_found_handler = func
+
     def listen(self, host = '127.0.0.1', port = 80):     
         self.soc.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1) 
         self.soc.bind((host, port))
@@ -22,7 +25,11 @@ class Server:
             request : Request = Request(recv)
             response = Response()
 
-            handler = self.router.find(request.path)
+            try:
+                handler = self.router.find(request.path)
+            except Exception:
+                 handler = self.not_found_handler
+    
             handler(request, response)
 
             conn.sendall(response.responseStructer())
